@@ -2,7 +2,23 @@
 
 Requirements are from the Campus Events Management System SRS v1.4.0. Evidence below is from local Windows development on December 6, 2026.
 
+## Lesson 1
+
 | SRS reference | Implementation | Verification and evidence | Status |
 | --- | --- | --- | --- |
 | §§3.1–3.2 | `CampusEvents.slnx`, ASP.NET Core MVC and Razor in `src/CampusEvents`, project CSS, xUnit in `tests/CampusEvents.Tests` | `dotnet test --no-restore -m:1` built both projects and passed `Index_ReturnsViewWithExpectedTemporaryTitle` (1 passed, 0 failed). | Partial. Persistence, authentication, and deployment follow in later lessons. |
 | §9.2 | `GET /Events` through `EventsController.Index()` and `Views/Events/Index.cshtml` | The static preview returned HTTP 200. The current action passed the automated title check, and the student confirmed that the browser rendered Student Research Showcase and Student Center. | Verified for the Lesson 1 Events preview. |
+
+## Lesson 2
+
+Verification used SQL Server Express LocalDB. The xUnit run passed all five cases, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-001 / AC-001 | Public Events catalog and Details views | Live request returned HTTP 200 and listed Library Research Night followed by Career Networking Lunch. The student confirmed Details navigation and the missing-event page. | Partial. Search, filters, pagination, and registration availability follow in later lessons. |
+| FR-SRH-001–002 / BR-EVT-005 | Published and future-start query ordered by start and ID | SQL Server regression test verified eligible results, the start-time boundary, exclusions, and deterministic ordering. | Verified for Lesson 2. |
+| FR-SRH-003 | `EventsController.Details` and `EventNotFound.cshtml` | Published Details returned HTTP 200. A missing event returned HTTP 404. SQL Server regression test verified that draft and missing IDs select the 404 view. | Verified for Lesson 2. |
+| FR-SRH-004 | `Details.cshtml` | Published Details rendered the configured capacity. | Partial. Live availability follows in Lesson 7. |
+| FR-SRH-008 / BR-CAT-001 | Published-only Details and initial Category mapping | Cancelled Details and case-insensitive Category uniqueness are scheduled for later lessons. | Deferred. |
+| BR-EVT-001 / BR-EVT-003–004 / BR-CAT-002 | `InitialCemsCatalog` migration | SQL Server inspection confirmed enabled date-order and capacity checks, plus foreign keys to Category and Organizer with `NO_ACTION` on delete. | Verified in the applied schema. |
+| AC-008 / AC-010 / AC-013 | Migration, `DbInitializer`, isolated SQL Server tests, and `README.md` | SQL Server recorded the migration and five Development events. Three tests ran the initializer twice against empty and partially populated databases and verified no duplicates or overwritten sample data. | Partial. Later lessons add critical workflow coverage. |
