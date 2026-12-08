@@ -99,3 +99,22 @@ Local verification on December 7, 2026. `dotnet build -m:1` completed with zero 
 | NFR-REL-001–003 / AC-005 / AC-009 | SQL Server constraints, coordinated writes, and refusal feedback | Applied schema inspection found both foreign keys and the unique User/Event index. The initial Registration table was empty, and existing event and user records were preserved. | Partial. The separate two-session SQL lock observation remains pending. |
 | AC-004 / FR-ACC-006 | Register, My Registrations, and Cancel | Isolated authenticated HTTP checks verified the Participant workflows and protected endpoints. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
 | AC-010 | Cumulative test suite | All 73 cases passed, including isolated registration, final-seat concurrency, and authorization cases. | Verified for this slice. |
+
+## Lesson 8
+
+Verification used Windows, .NET 10, the ASP.NET Core HTTP test host, and isolated SQL Server Express LocalDB databases migrated through `EnforceCategoryNameUniqueness`. The Development migration preserved existing Category IDs and names and all Event-to-Category references.
+
+December 7, 2026 local run. `dotnet build -m:1` completed with zero warnings and zero errors. All 89 regression tests passed, with zero failures and zero skips.
+
+Development HTTP checks with the two classroom accounts returned 200 for the Administrator dashboard, Event Oversight, Organizer Membership, Category Management, and the owned Organizer registration list. The registration list displayed the current count and remaining capacity. Event Oversight showed a Cancelled Event and omitted participant-list links for the Administrator-only session.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-006 / FR-REG-009–010 | Organizer registration projection and authorized Event lookup | HTTP verified access for an Organizer on their own event and for a dual-role account on a foreign event. A foreign Organizer received 404 without participant disclosure. Participant and Administrator-only accounts were denied. | Verified for this slice. |
+| FR-ADM-001 / BR-AUT-003–004 | Administrator authorization on dashboard, events, users, and categories | Direct HTTP requests by a signed-in Participant were denied at all four Administrator entry points. | Verified for this slice. |
+| FR-ADM-002 / UC-007 | Existing-account Organizer grant and removal | Fresh sessions reflected promotion and removal. The account identity, acting Administrator's membership, and existing Event ownership were preserved. | Verified for this slice. |
+| FR-ADM-003 / UC-008 | Administrator Event query and paginated view | HTTP fixture verified a default 10-row page, above-range normalization to the last page, cross-owner and Cancelled Event visibility, invalid size 400, and the Administrator-only registration link restriction. | Verified for this slice. |
+| FR-ADM-004 / FR-EVT-010 / UC-008 | Administrator cancellation POST | HTTP and SQL checks verified eligible cancellation, retained ownership and navigation state, and refusal for invalid states, exact/past start, and missing antiforgery token. | Verified for this slice. |
+| FR-ADM-005–006 / BR-CAT-001 | Category forms and case-insensitive unique index | HTTP checks verified create, conflicting rename rejection, and unchanged-name edits. SQL Server rejected case-variant duplicates. Development schema showed the unique index and a case-insensitive 100-character column. | Verified for this slice. |
+| FR-ADM-007 / BR-CAT-002 | Category deletion confirmation and restrictive Event relationship | HTTP and SQL checks verified that a referenced Category and its Event were preserved and that an unused Category could be deleted. | Verified for this slice. |
+| AC-006 / AC-007 / AC-009–010 | Oversight and Administrator workflows | Automated HTTP and persistence checks exercised the role and ownership matrix. Manual keyboard and narrow-viewport checks remain pending. | Partial. |

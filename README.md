@@ -38,4 +38,6 @@ Sign in with the Development Organizer account and choose **Organizer Events** t
 
 To try Participant registration, sign in and open Details for an upcoming published event. The page shows capacity, current registrations, and remaining seats. Select **Register** when places are available. Use **My Registrations** to review your registrations and cancel before the scheduled start.
 
+In **Organizer Events**, choose **View Registrations** to inspect current participants and remaining capacity for an owned event. The **Administration** dashboard provides cross-owner Event Oversight, Organizer membership controls, and Category Management. Cross-owner participant lists require both Organizer and Administrator roles.
+
 The web project is in `src/CampusEvents`, and the xUnit project is in `tests/CampusEvents.Tests`. See [RTM.MD](RTM.MD) for verification evidence.

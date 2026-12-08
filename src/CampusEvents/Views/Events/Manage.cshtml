@@ -72,6 +72,8 @@ else
 				</div>
 
 				<div class="event-actions">
+					<a asp-controller="Events" asp-action="Registrations" asp-route-id="@eventItem.Id"
+						class="button-secondary">View Registrations</a>
 					@if (eventItem.Status is EventStatus.Draft or EventStatus.Published)
 					{
 						<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id"
