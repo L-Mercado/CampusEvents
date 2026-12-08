@@ -36,4 +36,6 @@ Start the app with `dotnet run --project src/CampusEvents`. Development startup 
 
 Sign in with the Development Organizer account and choose **Organizer Events** to create drafts, edit owned drafts and published events, publish future drafts, or cancel published events before they start. The management list includes the Organizer's events across all statuses. Deleting a draft requires a separate confirmation. Cancelled events leave the public catalog and remain accessible at their direct Details URL.
 
+To try Participant registration, sign in and open Details for an upcoming published event. The page shows capacity, current registrations, and remaining seats. Select **Register** when places are available. Use **My Registrations** to review your registrations and cancel before the scheduled start.
+
 The web project is in `src/CampusEvents`, and the xUnit project is in `tests/CampusEvents.Tests`. See [RTM.MD](RTM.MD) for verification evidence.

@@ -82,3 +82,20 @@ December 7, 2026 local verification used .NET 10, the ASP.NET Core HTTP test hos
 | FR-ACC-006 / BR-AUT-001–002 / BR-AUT-004 / NFR-SEC-001 / NFR-SEC-003 | Server-side role, ownership, and antiforgery checks | HTTP tests exercised anonymous and non-Organizer access, foreign IDs, and missing tokens. Rejected mutations preserved persisted state. | Verified for the Organizer lifecycle slice. |
 | NFR-USA-003–004 / NFR-ACC-001–003 | Management feedback, confirmation, and action controls | HTTP checks verified the presence of the expected controls and feedback. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
 | AC-003 / AC-005 / AC-009–010 | Lifecycle and cumulative regression suite | Full LocalDB run passed all 60 cases. | Partial. Participant registration and concurrency coverage follow in Lesson 7. |
+
+## Lesson 7
+
+Verification used Windows, .NET 10, SQL Server Express LocalDB, and disposable databases migrated through `AddParticipantRegistrations`. Service and HTTP tests used a fixed April 15, 2026 application clock at UTC−04.
+
+Local verification on December 7, 2026. `dotnet build -m:1` completed with zero warnings and zero errors. The full regression run passed all 73 tests, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-003 / FR-REG-001–005 / BR-REG-001–004 | `RegistrationService`, protected Register POST, SQL Server transaction and unique User/Event index | HTTP checks verified successful registration, draft refusal, authentication, and antiforgery. SQL Server tests verified duplicate refusal and two independent attempts at the final seat yielding one success, one full response, and one persisted row. | Verified for this slice. |
+| UC-004 / FR-REG-006–008 / BR-REG-005–006 | My Registrations and owner-scoped Cancel POST | HTTP checks verified that a user sees and can cancel their own registration, a foreign ID is refused, and the foreign row remains. The Cancel POST checks the scheduled start. Manual exact-start and cancelled-event cases remain pending. | Partial. |
+| FR-SRH-004 / FR-SRH-008 | `EventDetailsViewModel` and Details view | Direct action test verified persisted count and availability. Development HTTP returned zero registrations and 60 remaining seats for Library Research Night, 200 for Cancelled Details, and 404 for Draft Details. | Verified for this slice. |
+| FR-EVT-011 / BR-EVT-008 | Transactional Delete POST and registration existence check | Tests verified refusal for a Draft with a current Registration and successful deletion of an eligible Draft without Registrations. | Verified for this slice. |
+| FR-EVT-004 / FR-EVT-006 / BR-EVT-009 | Transactional Edit POST and capacity floor | Tests verified refusal below the current count and consistent persisted capacity and registrations when Register and Edit requests ran in either order or concurrently. | Verified for this slice. |
+| NFR-REL-001–003 / AC-005 / AC-009 | SQL Server constraints, coordinated writes, and refusal feedback | Applied schema inspection found both foreign keys and the unique User/Event index. The initial Registration table was empty, and existing event and user records were preserved. | Partial. The separate two-session SQL lock observation remains pending. |
+| AC-004 / FR-ACC-006 | Register, My Registrations, and Cancel | Isolated authenticated HTTP checks verified the Participant workflows and protected endpoints. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
+| AC-010 | Cumulative test suite | All 73 cases passed, including isolated registration, final-seat concurrency, and authorization cases. | Verified for this slice. |
