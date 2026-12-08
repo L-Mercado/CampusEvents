@@ -34,4 +34,6 @@ Before the first Development run, set the four classroom account keys in the web
 
 Start the app with `dotnet run --project src/CampusEvents`. Development startup provisions both classroom accounts and seeds five sample events. Open the printed URL to browse Events, register a regular account, or sign in and visit **Participant Area**. Press **Ctrl+C** to stop the app.
 
+Sign in with the Development Organizer account and choose **Organizer Events** to create a draft or edit an existing draft that account owns. The management list includes the Organizer's events across all statuses.
+
 The web project is in `src/CampusEvents`, and the xUnit project is in `tests/CampusEvents.Tests`. See [RTM.MD](RTM.MD) for verification evidence.

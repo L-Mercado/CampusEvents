@@ -53,3 +53,17 @@ December 7, 2026 local verification used the .NET 10 SDK, SQL Server Express Loc
 | AC-002 / AC-010 | Account workflows and regression suite | Build, isolated tests, and local HTTP checks passed. Wider role-sensitive and registration-capacity workflows follow in later lessons. | Partial. |
 
 The applied `AddIdentityAuthentication` migration preserved the `seed-organizer-001` key, all five Event IDs and their organizer references, and all three Categories. SQL Server reported both existing Event foreign keys and the new Identity user-name and email indexes.
+
+## Lesson 5
+
+December 7, 2026 local verification used the .NET 10 SDK and isolated migrated SQL Server Express LocalDB databases. `dotnet test -m:1` built both projects and passed all 40 tests, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-005 / FR-EVT-001–003 | `EventsController.Create`, `EventInputModel`, and `Create.cshtml` | Valid POST redirected to Manage and persisted a Draft with the authenticated Organizer and the server-selected creation time. | Partial. Lifecycle actions follow in Lesson 6. |
+| FR-EVT-005 / BR-AUT-002 | `EventsController.Manage` and `Manage.cshtml` | Isolated HTTP checks verified the Organizer role and ownership boundary. The Development Administrator received HTTP 403 on the direct Manage URL. | Verified for this slice. |
+| FR-EVT-004 / BR-EVT-001 / BR-EVT-003–004 | Event input model, Category lookup, and guarded writes | HTTP tests rejected required and whitespace-only inputs, invalid date order, nonpositive capacity, and an unknown Category. Rejected submissions preserved the database. | Verified for Draft Create/Edit. |
+| FR-EVT-006 / BR-AUT-004 | Edit GET and POST with owner and Draft eligibility predicates | An owned Draft accepted valid changes and retained its owner, status, and creation time. Foreign, Published, and Cancelled requests returned 404 and left records unchanged. | Partial. Published edit and lifecycle behavior follow in Lesson 6. |
+| NFR-SEC-003 / NFR-REL-001–002 | Antiforgery-protected forms, input allowlist, and guarded persistence | HTTP tests verified valid writes and unchanged persisted state after rejected edits and invalid input. | Partial. Reliability and security verification continue in later lessons. |
+| NFR-USA-002 / NFR-ACC-001–003 / NFR-COM-002 | Organizer Razor views and stylesheet | HTTP tests verified retained form values, category choices, and validation feedback. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
+| FR-SRH-009 / FR-ACC-001–007 / AC-010 | Existing catalog and account tests plus new Organizer HTTP tests | All 40 cumulative cases passed. | Partial. Later lessons add registration capacity and additional authorization scenarios. |
