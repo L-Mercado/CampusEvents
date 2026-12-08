@@ -22,3 +22,18 @@ Verification used SQL Server Express LocalDB. The xUnit run passed all five case
 | FR-SRH-008 / BR-CAT-001 | Published-only Details and initial Category mapping | Cancelled Details and case-insensitive Category uniqueness are scheduled for later lessons. | Deferred. |
 | BR-EVT-001 / BR-EVT-003–004 / BR-CAT-002 | `InitialCemsCatalog` migration | SQL Server inspection confirmed enabled date-order and capacity checks, plus foreign keys to Category and Organizer with `NO_ACTION` on delete. | Verified in the applied schema. |
 | AC-008 / AC-010 / AC-013 | Migration, `DbInitializer`, isolated SQL Server tests, and `README.md` | SQL Server recorded the migration and five Development events. Three tests ran the initializer twice against empty and partially populated databases and verified no duplicates or overwritten sample data. | Partial. Later lessons add critical workflow coverage. |
+
+## Lesson 3
+
+Verification used local Windows, migrated SQL Server Express LocalDB test databases, a fixed April 15, 2026 clock at UTC−04, and the ASP.NET Core HTTP test host.
+
+December 7, 2026 local run. Build completed with zero warnings and zero errors. All 21 tests passed, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| FR-SRH-001–003 | `EventsController.Index` and `Details` | SQL Server controller regression checks cover public eligibility, chronological ordering with an ID tie-breaker, and draft and missing Details responses. | Verified for this slice. |
+| FR-SRH-005–006 | Index predicates and GET form | Regression checks cover combined criteria. Live Development HTTP requests verified title and location searches and retained filters. | Verified for this slice. |
+| FR-SRH-007 | Catalog empty state | Live HTTP check returned 200 with the no-results message and no range or page links. | Verified for this slice. |
+| FR-SRH-009 / SRS §11 | Paginated Index and shared Bad Request view | SQL Server checks cover all allowed sizes and filtered page boundaries. HTTP tests cover malformed page normalization, HTML 400 responses, and first/last-page links with retained filters and correct ranges. | Verified for this slice. |
+| UC-001 / AC-001 / AC-010 | Public catalog, Details, and automated verification | Search, category filtering, and pagination are exercised. | Partial. Live registration availability and cancelled Details remain open. |
+| NFR-ACC-001–003 / NFR-COM-002 | Catalog Razor markup and responsive styles | HTTP tests exercised rendered navigation. Manual keyboard and narrow-viewport checks for the new form are pending. | Partial. |

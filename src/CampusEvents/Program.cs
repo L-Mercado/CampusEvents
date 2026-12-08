@@ -43,3 +43,5 @@ if (app.Environment.IsDevelopment())
     await DbInitializer.SeedAsync(context, timeProvider);
 }
 app.Run();
+
+public partial class Program { }

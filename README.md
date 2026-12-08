@@ -1,6 +1,6 @@
 # Campus Events Management System (CEMS)
 
-COMP2052 Project 1 is a server-rendered ASP.NET Core MVC application. The public Events catalog lists published, upcoming events from SQL Server. Published events also have a Details page.
+COMP2052 Project 1 is a server-rendered ASP.NET Core MVC application. The public Events catalog lists published, upcoming events from SQL Server. Visitors can search by title or location, filter by category, and choose 10, 25, or 50 results per page. Published events also have a Details page.
 
 ## Prerequisites
 
