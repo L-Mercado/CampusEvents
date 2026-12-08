@@ -1,6 +1,7 @@
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Security;
+using CampusEvents.Services;
 using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -235,7 +236,8 @@ public class EventsController : Controller
 		var organizer = await _userManager.GetUserAsync(User);
 		if (organizer is null) return Challenge();
 
-		var eventItem = await _context.Events.FirstOrDefaultAsync(item => item.Id == id && item.OrganizerId == organizer.Id);
+		await using var transaction = await _context.Database.BeginTransactionAsync();
+		var eventItem = await LoadOwnedEventForUpdateAsync(id, organizer.Id);
 		if (eventItem is null) return EventNotFound();
 
 		if (eventItem.Status != EventStatus.Draft)
@@ -253,6 +255,7 @@ public class EventsController : Controller
 
 		eventItem.Status = EventStatus.Published;
 		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
 		TempData["StatusMessage"] = $"{eventItem.Title} was published.";
 		return RedirectToAction(nameof(Manage));
 	}
@@ -265,7 +268,8 @@ public class EventsController : Controller
 		var organizer = await _userManager.GetUserAsync(User);
 		if (organizer is null) return Challenge();
 
-		var eventItem = await _context.Events.FirstOrDefaultAsync(item => item.Id == id && item.OrganizerId == organizer.Id);
+		await using var transaction = await _context.Database.BeginTransactionAsync();
+		var eventItem = await LoadOwnedEventForUpdateAsync(id, organizer.Id);
 		if (eventItem is null) return EventNotFound();
 
 		if (eventItem.Status != EventStatus.Published)
@@ -283,6 +287,7 @@ public class EventsController : Controller
 
 		eventItem.Status = EventStatus.Cancelled;
 		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
 		TempData["StatusMessage"] = $"{eventItem.Title} was cancelled.";
 		return RedirectToAction(nameof(Manage));
 	}
@@ -351,11 +356,13 @@ public class EventsController : Controller
 			.AsNoTracking()
 			.Where(eventItem => eventItem.Id == id &&
 				(eventItem.OrganizerId == organizer.Id || hasAdministratorAccess))
-			.Select(eventItem => new { eventItem.Id, eventItem.Title, eventItem.Capacity })
+			.Select(eventItem => new { eventItem.Id, eventItem.Title, eventItem.Capacity, eventItem.OrganizerId })
 			.SingleOrDefaultAsync();
 
 		if (eventInfo is null)
 		{
+			SecurityEvents.Record(_logger, _timeProvider, HttpContext, "RegistrationRosterRead",
+				"Event", id.ToString(System.Globalization.CultureInfo.InvariantCulture), "Unavailable");
 			return EventNotFound();
 		}
 
@@ -373,6 +380,12 @@ public class EventsController : Controller
 			.ToListAsync();
 
 		var count = participants.Count;
+		if (eventInfo.OrganizerId != organizer.Id)
+		{
+			SecurityEvents.Record(_logger, _timeProvider, HttpContext, "RegistrationRosterRead",
+				"Event", id.ToString(System.Globalization.CultureInfo.InvariantCulture), "CrossOwnerAllowed");
+		}
+
 		return View(new OrganizerRegistrationViewModel
 		{
 			EventId = eventInfo.Id,
@@ -384,13 +397,10 @@ public class EventsController : Controller
 		});
 	}
 
-	private Task<Event?> LoadOwnedEventForUpdateAsync(int id, string organizerId)
+	private async Task<Event?> LoadOwnedEventForUpdateAsync(int id, string organizerId)
 	{
-		return _context.Events.FromSqlInterpolated($@"
-			SELECT *
-			FROM [Events] WITH (UPDLOCK, HOLDLOCK)
-			WHERE [Id] = {id}
-			  AND [OrganizerId] = {organizerId}").SingleOrDefaultAsync();
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
+		return eventItem?.OrganizerId == organizerId ? eventItem : null;
 	}
 
 	public async Task<IActionResult> Index(string? search, int? categoryId, int? page, int? pageSize)

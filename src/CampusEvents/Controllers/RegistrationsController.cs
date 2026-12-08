@@ -97,15 +97,31 @@ public class RegistrationsController : Controller
 			return Challenge();
 		}
 
-		var registration = await _context.Registrations.Include(registration => registration.Event)
-				.FirstOrDefaultAsync(registration => registration.Id == id && registration.UserId == currentUser.Id);
+		var target = await _context.Registrations.AsNoTracking()
+			.Where(item => item.Id == id && item.UserId == currentUser.Id)
+			.Select(item => new { item.EventId })
+			.SingleOrDefaultAsync();
+		if (target is null)
+		{
+			return NotFound();
+		}
+
+		await using var transaction = await _context.Database.BeginTransactionAsync();
+		var eventItem = await EventWriteLock.LoadAsync(_context, target.EventId, tracking: false);
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		var registration = await _context.Registrations.SingleOrDefaultAsync(item =>
+			item.Id == id && item.UserId == currentUser.Id && item.EventId == eventItem.Id);
 
 		if (registration is null)
 		{
 			return NotFound();
 		}
 
-		if (registration.Event.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+		if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
 		{
 			TempData["ErrorMessage"] = "A Registration can be cancelled only before the Event begins.";
 
@@ -117,6 +133,7 @@ public class RegistrationsController : Controller
 		try
 		{
 			await _context.SaveChangesAsync();
+			await transaction.CommitAsync();
 		}
 		catch (DbUpdateConcurrencyException)
 		{

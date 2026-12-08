@@ -118,3 +118,7 @@ Development HTTP checks with the two classroom accounts returned 200 for the Adm
 | FR-ADM-005–006 / BR-CAT-001 | Category forms and case-insensitive unique index | HTTP checks verified create, conflicting rename rejection, and unchanged-name edits. SQL Server rejected case-variant duplicates. Development schema showed the unique index and a case-insensitive 100-character column. | Verified for this slice. |
 | FR-ADM-007 / BR-CAT-002 | Category deletion confirmation and restrictive Event relationship | HTTP and SQL checks verified that a referenced Category and its Event were preserved and that an unused Category could be deleted. | Verified for this slice. |
 | AC-006 / AC-007 / AC-009–010 | Oversight and Administrator workflows | Automated HTTP and persistence checks exercised the role and ownership matrix. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
+
+## Lesson 9
+
+The [final acceptance record](docs/Project1-Traceability.md) carries the Lesson 9 evidence forward. On December 8, 2026, the local Release build completed with zero warnings and zero errors, and all 93 LocalDB tests passed. The [production-readiness record](docs/Production-Readiness.md) includes the observed hardening controls and pending host decisions. The [deployment SOP](docs/Operations-SOP.md) records the local Release package and checksum. Hosted CI, CD, and live acceptance evidence remain pending.

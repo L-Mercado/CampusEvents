@@ -41,3 +41,24 @@ To try Participant registration, sign in and open Details for an upcoming publis
 In **Organizer Events**, choose **View Registrations** to inspect current participants and remaining capacity for an owned event. The **Administration** dashboard provides cross-owner Event Oversight, Organizer membership controls, and Category Management. Cross-owner participant lists require both Organizer and Administrator roles.
 
 The web project is in `src/CampusEvents`, and the xUnit project is in `tests/CampusEvents.Tests`. See [RTM.MD](RTM.MD) for verification evidence.
+
+## Operations
+
+- [Production readiness](docs/Production-Readiness.md)
+- [Deployment operating procedure](docs/Operations-SOP.md)
+- [Recovery and incident response](docs/Recovery-and-Incident-Response.md)
+
+## Release and continuous integration
+
+`CEMS CI` runs on pull requests to `main` and can be started manually or invoked by a deployment workflow. It restores and builds the solution in Release, runs the isolated SQL Server LocalDB suite, and uploads the test results. Successful runs package the published web app as a ZIP and record the source commit and SHA-256 digest in the run summary.
+
+To reproduce the release checks locally from the solution root:
+
+```powershell
+dotnet restore .\CampusEvents.slnx
+dotnet build .\CampusEvents.slnx -c Release --no-restore
+dotnet test .\tests\CampusEvents.Tests\CampusEvents.Tests.csproj -c Release --no-build
+dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release --no-build -o .\artifacts\CampusEvents-Release
+```
+
+Provide hosted configuration separately from the Release ZIP. Follow the deployment procedure to apply reviewed migrations with a separate SQL identity before promotion. See the [final acceptance record](docs/Project1-Traceability.md) for deployment status.
