@@ -67,3 +67,18 @@ December 7, 2026 local verification used the .NET 10 SDK and isolated migrated S
 | NFR-SEC-003 / NFR-REL-001–002 | Antiforgery-protected forms, input allowlist, and guarded persistence | HTTP tests verified valid writes and unchanged persisted state after rejected edits and invalid input. | Partial. Reliability and security verification continue in later lessons. |
 | NFR-USA-002 / NFR-ACC-001–003 / NFR-COM-002 | Organizer Razor views and stylesheet | HTTP tests verified retained form values, category choices, and validation feedback. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
 | FR-SRH-009 / FR-ACC-001–007 / AC-010 | Existing catalog and account tests plus new Organizer HTTP tests | All 40 cumulative cases passed. | Partial. Later lessons add registration capacity and additional authorization scenarios. |
+
+## Lesson 6
+
+December 7, 2026 local verification used .NET 10, the ASP.NET Core HTTP test host, and isolated migrated SQL Server Express LocalDB databases. The lifecycle tests used a fixed April 15, 2026 clock at UTC−04. The build completed with zero warnings and zero errors. All 60 tests passed, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-005 / FR-EVT-007 / BR-EVT-002 | Publish POST and Manage action controls | HTTP and SQL checks verified future Draft publication. Wrong-state, exact-start, past-start, and foreign requests preserved the row. | Verified for this slice. |
+| FR-EVT-008 / BR-EVT-005 / FR-SRH-001–002 / FR-SRH-009 | Public Index eligibility, filtering, and pagination | A matching Event entered filtered results after Publish and left after Cancel. The inherited page-size and ordering tests passed. | Verified for this slice. |
+| FR-EVT-009–010 / FR-SRH-008 / BR-EVT-006–007 | Cancel POST and public Details | Valid cancellation preserved the Event record. Invalid requests left it unchanged. Cancelled Details returned HTTP 200 with a notice, while public catalog excluded the Event. | Verified for this slice. |
+| FR-EVT-011 / BR-EVT-008 | Delete confirmation GET and `DeleteConfirmed` POST | Confirmation and direct GET requests preserved the row. An owned Draft was removed on confirmed POST. Wrong-state and foreign Events were preserved. | Partial. The current-registration guard follows in Lesson 7. |
+| FR-EVT-004 / FR-EVT-006 / BR-EVT-009–010 | Draft and Published Edit | Valid edit preserved owner, status, and creation time. Invalid input, foreign IDs, and Cancelled Events were refused without a write. The Development Organizer's four eligible Edit links opened the form. | Partial. The registration-aware capacity floor follows in Lesson 7. |
+| FR-ACC-006 / BR-AUT-001–002 / BR-AUT-004 / NFR-SEC-001 / NFR-SEC-003 | Server-side role, ownership, and antiforgery checks | HTTP tests exercised anonymous and non-Organizer access, foreign IDs, and missing tokens. Rejected mutations preserved persisted state. | Verified for the Organizer lifecycle slice. |
+| NFR-USA-003–004 / NFR-ACC-001–003 | Management feedback, confirmation, and action controls | HTTP checks verified the presence of the expected controls and feedback. Manual keyboard and narrow-viewport checks remain pending. | Partial. |
+| AC-003 / AC-005 / AC-009–010 | Lifecycle and cumulative regression suite | Full LocalDB run passed all 60 cases. | Partial. Participant registration and concurrency coverage follow in Lesson 7. |
