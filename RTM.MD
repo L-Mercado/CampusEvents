@@ -37,3 +37,19 @@ December 7, 2026 local run. Build completed with zero warnings and zero errors. 
 | FR-SRH-009 / SRS §11 | Paginated Index and shared Bad Request view | SQL Server checks cover all allowed sizes and filtered page boundaries. HTTP tests cover malformed page normalization, HTML 400 responses, and first/last-page links with retained filters and correct ranges. | Verified for this slice. |
 | UC-001 / AC-001 / AC-010 | Public catalog, Details, and automated verification | Search, category filtering, and pagination are exercised. | Partial. Live registration availability and cancelled Details remain open. |
 | NFR-ACC-001–003 / NFR-COM-002 | Catalog Razor markup and responsive styles | HTTP tests exercised rendered navigation. Manual keyboard and narrow-viewport checks for the new form are pending. | Partial. |
+
+## Lesson 4
+
+December 7, 2026 local verification used the .NET 10 SDK, SQL Server Express LocalDB, and isolated databases for the xUnit HTTP suite. The solution built with zero warnings and zero errors. All 29 tests passed, with zero failures and zero skips.
+
+| SRS reference | Implementation | Verification and evidence | Status |
+| --- | --- | --- | --- |
+| UC-002 / FR-ACC-001–002 | Registration form, `AccountController.Register`, and Identity user store | HTTP tests verified account creation and duplicate rejection with a single persisted user. | Verified for this slice. |
+| FR-ACC-003–004 | Login form and `SignInManager` | HTTP tests verified valid credentials and generic feedback for unknown email and wrong password. Both local classroom accounts signed in and displayed their own identity. | Verified for this slice. |
+| FR-ACC-005 / NFR-SEC-003 | Authenticated, antiforgery-protected Logout POST | HTTP tests verified token rejection and session termination. Both classroom accounts lost access to Participant Area after logout. | Verified for this slice. |
+| FR-ACC-006 / BR-AUT-001 / BR-AUT-004 | Protected Participant Area and role authorization | Anonymous requests redirected to Login. A signed-in Participant reached the protected page. A test-only Organizer endpoint denied a regular account and accepted an Organizer. | Verified for this slice. |
+| FR-ACC-007 | Local return URL handling | HTTP tests verified the local Login return path and fallback to Events when a submitted return URL was external. | Verified for this slice. |
+| NFR-SEC-001–005 | Identity persistence, Development account configuration, and account responses | LocalDB verified initialized account metadata and both role assignments. Development credentials were stored in User Secrets. HTTP checks covered generic sign-in errors and antiforgery. | Partial. Later lessons add protected production workflows. |
+| AC-002 / AC-010 | Account workflows and regression suite | Build, isolated tests, and local HTTP checks passed. Wider role-sensitive and registration-capacity workflows follow in later lessons. | Partial. |
+
+The applied `AddIdentityAuthentication` migration preserved the `seed-organizer-001` key, all five Event IDs and their organizer references, and all three Categories. SQL Server reported both existing Event foreign keys and the new Identity user-name and email indexes.

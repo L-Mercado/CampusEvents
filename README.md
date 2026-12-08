@@ -21,11 +21,17 @@ dotnet user-secrets set 'ConnectionStrings:DefaultConnection' 'Server=(localdb)\
 dotnet ef database update --project src/CampusEvents --startup-project src/CampusEvents -- --environment Development
 dotnet build
 dotnet test
-dotnet run --project src/CampusEvents
 ```
 
 The connection example uses Windows LocalDB. For an instructor-approved SQL Server endpoint, set `DefaultConnection` in User Secrets with its approved settings. The tests use separate, disposable databases. LocalDB is the default for tests. To use an approved test server instead, configure `CEMS_TEST_SQLSERVER` with its `master` connection and an account authorized to create and drop the test databases.
 
-Development startup seeds five sample events. Open the printed URL, select **Events**, and click a title for its Details page. Press **Ctrl+C** to stop the app.
+Before the first Development run, set the four classroom account keys in the web project's User Secrets. Use two distinct local email addresses and two unique passwords that satisfy the app's Identity policy. In VS Code with C# Dev Kit, use **Manage User Secrets** on the web project, or run `dotnet user-secrets set '<key>' '<value>' --project src/CampusEvents` for each key.
+
+- `SeedAccounts:Administrator:Email`
+- `SeedAccounts:Administrator:Password`
+- `SeedAccounts:Organizer:Email`
+- `SeedAccounts:Organizer:Password`
+
+Start the app with `dotnet run --project src/CampusEvents`. Development startup provisions both classroom accounts and seeds five sample events. Open the printed URL to browse Events, register a regular account, or sign in and visit **Participant Area**. Press **Ctrl+C** to stop the app.
 
 The web project is in `src/CampusEvents`, and the xUnit project is in `tests/CampusEvents.Tests`. See [RTM.MD](RTM.MD) for verification evidence.
