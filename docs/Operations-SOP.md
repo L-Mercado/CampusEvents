@@ -16,3 +16,17 @@ Keep release evidence and diagnostic references in the change record. Keep crede
 - Source was the Lesson 9 working tree based on commit `3b5b19e`. Rebuild from the committed revision in GitHub Actions for the deployment handoff.
 - Local archive `artifacts/lesson-09-eb6e576a/cems-release.zip`. SHA-256 `E9A9EE0CEC2037FA8095FF6C78C955A357FC091DBB9D1867E15F3FF379C29795`.
 - Local test evidence `test-results/Lesson09-Release.trx`. The ZIP and TRX stay in ignored output directories. Hosted CI execution, deployment approval, and promotion are pending.
+
+## Lesson 10 manual Azure deployment
+
+- Source commit `7759e91`. Local Release ZIP `artifacts/cems-release.zip`, SHA-256 `9FDD574602A7875DA70D2C27A9DD9DB8EFAB0EAD853269A0C7C912C80DB6D6A8`. The package was deployed manually to the Windows App Service `cems-web-l-mercado-win` in Brazil South.
+- The operator confirmed hosted account creation, Administrator sign-in, and public visibility of the first published event. The hosted app uses Azure SQL database `CampusEventsDb` with the separate `cems_runtime` account.
+- The operator reported completing the hosted cancellation and restart checks on December 11, 2026. Participant cancellation removes the registration and releases its seat. The restart check covered continued visibility of the published event and continued absence of the cancelled registration. See the [live Events catalog](https://cems-web-l-mercado-win-hbeubbcfb5ekeeg9.brazilsouth-01.azurewebsites.net/Events).
+- The operator verified three roster access cases for a hosted test event. A different Organizer saw `Event not found`, the Administrator-only account was denied, and the same Administrator account could open the roster after receiving Organizer access and signing in again.
+- The operator confirmed that Administrator cancellation changed a disposable published event to `Cancelled`, preserved its original Organizer, and removed it from the public catalog.
+- For a hosted event with capacity one, the operator confirmed the second participant saw `No places are currently available`, had no entry in My Registrations, and the Organizer roster still contained one registration.
+- After a normal restart of the Windows Web App, the operator confirmed the active registration was still listed, remaining capacity was zero, and the Organizer roster contained one entry. Both existing sessions remained signed in during this restart.
+- The operator confirmed that Deployment Center reported success for the latest ZIP deployment to `cems-web-l-mercado-win`. The public Events catalog loaded without new errors in Log stream during the check.
+- In a signed-out hosted catalog check, the operator verified HTTPS, event details, title search, category filtering, and the 10, 25, and 50 page-size selections. The dataset fit on one page, so Next and Previous navigation remain unverified on the host.
+- The operator verified keyboard navigation and mobile layout on the hosted Events pages.
+- Hosted recovery and the remaining hosted acceptance checks still need evidence.
