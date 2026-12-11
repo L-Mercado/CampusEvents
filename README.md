@@ -2,6 +2,8 @@
 
 COMP2052 Project 1 is a server-rendered ASP.NET Core MVC application. The public Events catalog lists published, upcoming events from SQL Server. Visitors can search by title or location, filter by category, and choose 10, 25, or 50 results per page. Published events also have a Details page.
 
+[Open Campus Events on Azure](https://cems-web-l-mercado-win-hbeubbcfb5ekeeg9.brazilsouth-01.azurewebsites.net/Events)
+
 ## Prerequisites
 
 - .NET 10 SDK
