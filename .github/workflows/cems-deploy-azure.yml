@@ -1,0 +1,87 @@
+name: CEMS Azure Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cems-azure-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/cems-ci.yml
+
+  deploy:
+    name: Deploy tested Release ZIP
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_RESOURCE_GROUP: rg-cems-l-mercado
+      AZURE_WEBAPP_NAME: cems-web-l-mercado-win
+    steps:
+      - name: Download the Release ZIP from this CI run
+        uses: actions/download-artifact@v4
+        with:
+          name: cems-release-${{ github.sha }}
+          path: deploy_package
+
+      - name: Verify the Release ZIP checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(tr -d '\r\n' < deploy_package/cems-release.sha256)
+          actual=$(sha256sum deploy_package/cems-release.zip | cut -d ' ' -f 1)
+          [[ "${expected,,}" == "$actual" ]]
+          printf 'Release ZIP SHA-256: `%s`\n' "$actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Authenticate to Azure with OpenID Connect
+        id: azure-login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Report the required federated subject if Azure login fails
+        if: failure() && steps.azure-login.outcome == 'failure'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const token = await core.getIDToken('api://AzureADTokenExchange');
+            const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+            await core.summary.addHeading('Azure federation setup')
+              .addRaw('Configure the Azure federated credential for this exact GitHub subject.').addEOL()
+              .addCodeBlock(claims.sub, 'text')
+              .write();
+
+      - name: Deploy the tested ZIP to Windows App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          resource-group-name: ${{ env.AZURE_RESOURCE_GROUP }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          package: deploy_package/cems-release.zip
+
+      - name: Verify the live HTTPS Events catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          hostname=$(az webapp show --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_WEBAPP_NAME" --query defaultHostName --output tsv)
+          [[ -n "$hostname" ]]
+          url="https://$hostname/Events"
+          curl --fail --silent --show-error --retry 6 --retry-all-errors \
+            --retry-delay 10 --retry-max-time 120 --max-time 20 \
+            --output "$RUNNER_TEMP/cems-events.html" "$url"
+          grep -Fq 'Search title or location' "$RUNNER_TEMP/cems-events.html"
+          printf 'Deployed commit: `%s`\n\nLive catalog: %s\n' "$GITHUB_SHA" "$url" >> "$GITHUB_STEP_SUMMARY"
