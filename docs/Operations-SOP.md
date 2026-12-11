@@ -30,3 +30,9 @@ Keep release evidence and diagnostic references in the change record. Keep crede
 - In a signed-out hosted catalog check, the operator verified HTTPS, event details, title search, category filtering, and the 10, 25, and 50 page-size selections. The dataset fit on one page, so Next and Previous navigation remain unverified on the host.
 - The operator verified keyboard navigation and mobile layout on the hosted Events pages.
 - Hosted recovery and the remaining hosted acceptance checks still need evidence.
+
+## Lesson 10 GitHub Actions deployment
+
+- On December 11, 2026, [CEMS Azure Deploy run 48735935803](https://github.com/L-Mercado/CampusEvents/actions/runs/48735935803) succeeded on `main` at `f337150bf7583f1514301bca472870fa5bda3842`. CI built the Release configuration, passed the SQL Server LocalDB and HTTP tests, uploaded test results, and published the Release ZIP and SHA-256 checksum.
+- After CI passed, the deployment job downloaded that run's ZIP, verified its SHA-256 checksum, and deployed it to the Windows App Service `cems-web-l-mercado-win`. GitHub authenticated with OpenID Connect. The Azure managed identity `cems-github-deploy` trusts `L-Mercado/CampusEvents` on `main` and has Website Contributor scoped to that Web App.
+- The pipeline verified the [live HTTPS Events catalog](https://cems-web-l-mercado-win-hbeubbcfb5ekeeg9.brazilsouth-01.azurewebsites.net/Events) after deployment. A separate request returned HTTP 200 and contained the catalog's search label. The manual deployment record above contains the authenticated workflow evidence. Hosted multi-page navigation and the isolated Azure SQL restore remain unverified.
